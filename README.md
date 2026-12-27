@@ -1,0 +1,181 @@
+# College Management Portal (EduAdmin)
+
+A complete, modern College Management Portal web application with a React frontend, Node.js/Express backend, and MongoDB database. It includes an admin dashboard and full CRUD management for students, faculty, departments, attendance, fees, exams/results, timetable, and reports.
+
+## Features
+
+- **Admin authentication**: Secure login/logout with JWT.
+- **Dashboard**: Live statistics, charts (fees, attendance, department distribution, exam performance), and recent activity.
+- **Student management**: Add, edit, delete, and search students.
+- **Faculty management**: Add, edit, delete, and search faculty members.
+- **Department management**: Create and manage academic departments.
+- **Attendance management**: Mark and track attendance with filters.
+- **Fees management**: Track billed/paid amounts, due dates, and payment status.
+- **Examinations & results**: Record marks; grade and pass/fail are calculated automatically.
+- **Timetable management**: Manage class schedules by day, department, and faculty.
+- **Reports**: Printable overview report with summaries and charts.
+- **Responsive UI**: Works on desktop, tablet, and mobile.
+- **Validation & error handling**: Server-side validation and friendly client feedback.
+
+## Tech Stack
+
+- **Frontend:** React (Vite), React Router, Axios, Recharts, React Icons, React Hot Toast
+- **Backend:** Node.js, Express.js, Mongoose, JWT, bcryptjs
+- **Database:** MongoDB
+
+## Project Structure
+
+```text
+CollegeManagementPortal/
+├── backend/
+│   ├── config/           # Database connection
+│   ├── middleware/       # Auth middleware
+│   ├── models/           # Mongoose models
+│   ├── routes/           # API routes
+│   ├── utils/            # Helpers
+│   ├── .env.example
+│   ├── package.json
+│   ├── seed.js           # Creates admin + sample data
+│   └── server.js
+├── frontend/
+│   ├── src/
+│   │   ├── api/          # Axios client
+│   │   ├── components/   # Layout, Modal, shared UI
+│   │   ├── context/      # Auth context
+│   │   ├── pages/        # App pages
+│   │   ├── styles/       # CSS
+│   │   ├── utils/        # Format helpers
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
+│   ├── package.json
+│   └── vite.config.js
+└── README.md
+```
+
+## Prerequisites
+
+- **Node.js** (v18+ recommended)
+- **npm**
+- **MongoDB** running locally (or a MongoDB Atlas connection string)
+
+## Setup & Run
+
+### 1. Clone / open the project
+
+```bash
+cd CollegeManagementPortal
+```
+
+### 2. Backend setup
+
+```bash
+cd backend
+npm install
+```
+
+Create your environment file (or edit the provided `.env`):
+
+```bash
+# Windows (PowerShell)
+Copy-Item .env.example .env
+```
+
+Update `backend/.env` as needed:
+
+```env
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/college_management_portal
+JWT_SECRET=change_this_to_a_long_random_secret
+CLIENT_URL=http://localhost:5173
+NODE_ENV=development
+
+# Seed admin credentials
+ADMIN_NAME=System Admin
+ADMIN_EMAIL=admin@college.edu
+ADMIN_PASSWORD=Admin@123
+```
+
+Seed the database with an admin account and sample data (recommended for first run):
+
+```bash
+npm run seed
+```
+
+Start the backend server:
+
+```bash
+npm run dev
+```
+
+The API will run at `http://localhost:5000` (health check: `http://localhost:5000/api/health`).
+
+### 3. Frontend setup
+
+Open a new terminal:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app will run at `http://localhost:5173`.
+
+> The Vite dev server proxies `/api` requests to `http://localhost:5000`, so the frontend and backend work together without extra CORS configuration during development.
+
+## Default Admin Login
+
+After running `npm run seed` in the backend:
+
+- **Email:** `admin@college.edu`
+- **Password:** `Admin@123`
+
+(You can change these in `backend/.env` before seeding.)
+
+## API Overview
+
+All `/api/*` routes (except login and health) require a Bearer token.
+
+- `POST /api/auth/login` — Admin login
+- `GET /api/auth/me` — Current user
+- `POST /api/auth/logout` — Logout
+- `GET/POST/PUT/DELETE /api/students`
+- `GET/POST/PUT/DELETE /api/faculty`
+- `GET/POST/PUT/DELETE /api/departments`
+- `GET/POST/PUT/DELETE /api/attendance`
+- `GET/POST/PUT/DELETE /api/fees`
+- `GET/POST/PUT/DELETE /api/exams`
+- `GET/POST/PUT/DELETE /api/timetables`
+- `GET /api/dashboard/stats` — Dashboard aggregates
+- `GET /api/reports/overview` — Reports aggregates
+
+## Environment Variables
+
+| Variable | Description | Default |
+|---|---|---|
+| `PORT` | Backend server port | `5000` |
+| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/college_management_portal` |
+| `JWT_SECRET` | Secret used to sign JWTs | (set in `.env`) |
+| `CLIENT_URL` | Allowed frontend origin | `http://localhost:5173` |
+| `ADMIN_EMAIL` | Seed admin email | `admin@college.edu` |
+| `ADMIN_PASSWORD` | Seed admin password | `Admin@123` |
+| `ADMIN_NAME` | Seed admin name | `System Admin` |
+
+## Notes
+
+- Make sure MongoDB is running before starting the backend.
+- Run `npm run seed` once to create the admin user. It is safe to re-run (it won't duplicate the admin or sample data if departments already exist).
+- For production, set a strong `JWT_SECRET`, use a production MongoDB URI, and build the frontend (`npm run build`).
+
+## Scripts
+
+**Backend**
+- `npm run dev` — Start server with nodemon
+- `npm start` — Start server
+- `npm run seed` — Seed admin and sample data
+
+**Frontend**
+- `npm run dev` — Start Vite dev server
+- `npm run build` — Production build
+- `npm run preview` — Preview production build
