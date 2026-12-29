@@ -39,17 +39,31 @@ app.use(morgan('dev'));
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'College Management Portal API is running.' });
 });
+// Compatibility health route (in case client base URL omits /api)
+app.get('/health', (req, res) => {
+  res.json({ status: 'ok', message: 'College Management Portal API is running.' });
+});
 
-app.use('/api/auth', authRoutes);
-app.use('/api/departments', departmentRoutes);
-app.use('/api/students', studentRoutes);
-app.use('/api/faculty', facultyRoutes);
-app.use('/api/attendance', attendanceRoutes);
-app.use('/api/fees', feeRoutes);
-app.use('/api/exams', examRoutes);
-app.use('/api/timetables', timetableRoutes);
-app.use('/api/dashboard', dashboardRoutes);
-app.use('/api/reports', reportRoutes);
+const apiRoutes = [
+  ['/auth', authRoutes],
+  ['/departments', departmentRoutes],
+  ['/students', studentRoutes],
+  ['/faculty', facultyRoutes],
+  ['/attendance', attendanceRoutes],
+  ['/fees', feeRoutes],
+  ['/exams', examRoutes],
+  ['/timetables', timetableRoutes],
+  ['/dashboard', dashboardRoutes],
+  ['/reports', reportRoutes]
+];
+
+// Mount under /api (primary) and also at root for deployment compatibility.
+// This prevents "Route not found: POST /auth/login" when the frontend base URL
+// points to the backend origin without the /api prefix.
+apiRoutes.forEach(([path, router]) => {
+  app.use(`/api${path}`, router);
+  app.use(path, router);
+});
 
 // 404 handler
 app.use((req, res) => {
