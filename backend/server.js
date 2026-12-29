@@ -6,6 +6,13 @@ const connectDB = require('./config/db');
 
 dotenv.config();
 
+const requiredEnvVars = ['PORT', 'MONGO_URI', 'JWT_SECRET', 'CLIENT_URL'];
+const missingEnvVars = requiredEnvVars.filter((name) => !process.env[name]);
+if (missingEnvVars.length > 0) {
+  console.error(`Missing required environment variables: ${missingEnvVars.join(', ')}`);
+  process.exit(1);
+}
+
 const authRoutes = require('./routes/auth');
 const departmentRoutes = require('./routes/departments');
 const studentRoutes = require('./routes/students');
@@ -19,15 +26,15 @@ const reportRoutes = require('./routes/reports');
 
 const app = express();
 
-const allowedOrigin = process.env.CLIENT_URL || 'http://localhost:5173';
+const allowedOrigin = process.env.CLIENT_URL;
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps, curl) and the configured client
-      if (!origin || origin === allowedOrigin || /^http:\/\/localhost:\d+$/.test(origin)) {
+      // Allow requests with no origin (like mobile apps or curl) and the configured frontend origin.
+      if (!origin || origin === allowedOrigin) {
         return callback(null, true);
       }
-      return callback(null, true); // be permissive in dev to avoid friction
+      return callback(new Error('Origin not allowed by CORS'));
     },
     credentials: true
   })
@@ -88,7 +95,7 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ message: err.message || 'Internal server error.' });
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT;
 
 connectDB()
   .then(() => {

@@ -86,7 +86,7 @@ Update `backend/.env` as needed:
 ```env
 PORT=5000
 MONGO_URI=mongodb://127.0.0.1:27017/college_management_portal
-JWT_SECRET=change_this_to_a_long_random_secret
+JWT_SECRET=replace_with_a_long_random_secret
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 
@@ -95,6 +95,8 @@ ADMIN_NAME=System Admin
 ADMIN_EMAIL=admin@college.edu
 ADMIN_PASSWORD=Admin@123
 ```
+
+> `CLIENT_URL` must match the frontend origin exactly (scheme + host + port, without a trailing slash). The backend only permits CORS requests from that origin.
 
 Seed the database with an admin account and sample data (recommended for first run):
 
@@ -117,12 +119,21 @@ Open a new terminal:
 ```bash
 cd frontend
 npm install
+```
+
+Create `frontend/.env` from `frontend/.env.example` and set the backend API URL:
+
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+Then start the app:
+
+```bash
 npm run dev
 ```
 
-The app will run at `http://localhost:5173`.
-
-> The Vite dev server proxies `/api` requests to `http://localhost:5000`, so the frontend and backend work together without extra CORS configuration during development.
+The app will run at `http://localhost:5173`. All API requests use `VITE_API_URL`. Keep backend variables such as `JWT_SECRET`, `MONGO_URI`, and `CLIENT_URL` in `backend/.env` only — never in `frontend/.env`.
 
 ## Default Admin Login
 
@@ -152,21 +163,32 @@ All `/api/*` routes (except login and health) require a Bearer token.
 
 ## Environment Variables
 
-| Variable | Description | Default |
+**Backend (`backend/.env`)**
+
+| Variable | Description | Local example |
 |---|---|---|
-| `PORT` | Backend server port | `5000` |
-| `MONGO_URI` | MongoDB connection string | `mongodb://127.0.0.1:27017/college_management_portal` |
-| `JWT_SECRET` | Secret used to sign JWTs | (set in `.env`) |
-| `CLIENT_URL` | Allowed frontend origin | `http://localhost:5173` |
+| `PORT` | Backend server port (required) | `5000` |
+| `MONGO_URI` | MongoDB connection string (required) | `mongodb://127.0.0.1:27017/college_management_portal` |
+| `JWT_SECRET` | Secret used to sign JWTs (required) | `replace_with_a_long_random_secret` |
+| `CLIENT_URL` | Allowed frontend origin for CORS (required) | `http://localhost:5173` |
+| `NODE_ENV` | Node environment | `development` |
 | `ADMIN_EMAIL` | Seed admin email | `admin@college.edu` |
 | `ADMIN_PASSWORD` | Seed admin password | `Admin@123` |
 | `ADMIN_NAME` | Seed admin name | `System Admin` |
+
+**Frontend (`frontend/.env`)**
+
+| Variable | Description | Local example |
+|---|---|---|
+| `VITE_API_URL` | Backend API base URL used by the browser (required) | `http://localhost:5000/api` |
+| `API_PROXY_TARGET` | Optional Vite dev proxy target when `VITE_API_URL` is relative (e.g. `/api`) | `http://localhost:5000` |
 
 ## Notes
 
 - Make sure MongoDB is running before starting the backend.
 - Run `npm run seed` once to create the admin user. It is safe to re-run (it won't duplicate the admin or sample data if departments already exist).
-- For production, set a strong `JWT_SECRET`, use a production MongoDB URI, and build the frontend (`npm run build`).
+- For production, set a strong `JWT_SECRET`, use a production MongoDB URI, set `CLIENT_URL` to your deployed frontend origin (e.g. `https://your-frontend-domain.com`), set `VITE_API_URL` to your deployed backend API URL (e.g. `https://your-backend-domain.com/api`) at build time, and build the frontend (`npm run build`).
+- Only `VITE_*` variables are exposed to browser code. Never put backend secrets (`JWT_SECRET`, `MONGO_URI`, admin credentials, etc.) in `frontend/.env`.
 
 ## Scripts
 

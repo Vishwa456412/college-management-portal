@@ -1,16 +1,16 @@
 import axios from 'axios';
 
 const resolveBaseURL = () => {
-  const raw = (import.meta.env.VITE_API_URL || '/api').trim();
-  if (!raw) return '/api';
+  const raw = (import.meta.env.VITE_API_URL || '').trim();
+  if (!raw) {
+    throw new Error('VITE_API_URL is not defined in frontend environment variables');
+  }
 
-  // Support absolute URLs (https://host), relative paths (/api), and protocol-relative values.
+  // Support absolute URLs (https://host) and relative paths (/api).
   const normalized = raw.replace(/\/+$/, '');
   if (normalized.endsWith('/api')) return normalized;
 
-  // If a custom backend URL/path is provided without the /api prefix, append it.
-  // This prevents deployed misconfiguration like VITE_API_URL=https://backend.example.com
-  // from calling /auth/login instead of /api/auth/login.
+  // If a backend URL is provided without the /api prefix, append it.
   return `${normalized}/api`;
 };
 
