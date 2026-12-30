@@ -1,7 +1,6 @@
 const dotenv = require('dotenv');
 const mongoose = require('mongoose');
 const connectDB = require('./config/db');
-const User = require('./models/User');
 const Department = require('./models/Department');
 const Student = require('./models/Student');
 const Faculty = require('./models/Faculty');
@@ -9,22 +8,29 @@ const Attendance = require('./models/Attendance');
 const Fee = require('./models/Fee');
 const ExamResult = require('./models/ExamResult');
 const Timetable = require('./models/Timetable');
+const ensureAdmin = require('./utils/ensureAdmin');
 
 dotenv.config();
 
 const seed = async () => {
   await connectDB();
 
-  const adminEmail = (process.env.ADMIN_EMAIL || 'admin@college.edu').toLowerCase();
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@123';
-  const adminName = process.env.ADMIN_NAME || 'System Admin';
+  const adminResult = await ensureAdmin({
+    email: process.env.ADMIN_EMAIL || 'admin@college.edu',
+    password: process.env.ADMIN_PASSWORD || 'Admin@123',
+    name: process.env.ADMIN_NAME || 'System Admin'
+  });
 
-  let admin = await User.findOne({ email: adminEmail });
-  if (!admin) {
-    admin = await User.create({ name: adminName, email: adminEmail, password: adminPassword, role: 'admin' });
-    console.log(`Admin created: ${adminEmail} / ${adminPassword}`);
+  if (adminResult.status === 'created') {
+    console.log(`Admin created: ${adminResult.email}`);
+  } else if (adminResult.status === 'password-synced') {
+    console.log(`Admin password synchronized with ADMIN_PASSWORD: ${adminResult.email}`);
+  } else if (adminResult.status === 'updated') {
+    console.log(`Admin account updated: ${adminResult.email}`);
+  } else if (adminResult.status === 'unchanged') {
+    console.log(`Admin already up to date: ${adminResult.email}`);
   } else {
-    console.log(`Admin already exists: ${adminEmail}`);
+    console.log(`Admin bootstrap skipped: ${adminResult.reason}`);
   }
 
   const deptCount = await Department.countDocuments();

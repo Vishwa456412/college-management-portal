@@ -90,7 +90,7 @@ JWT_SECRET=replace_with_a_long_random_secret
 CLIENT_URL=http://localhost:5173
 NODE_ENV=development
 
-# Seed admin credentials
+# Admin bootstrap credentials (used on server startup and by `npm run seed`)
 ADMIN_NAME=System Admin
 ADMIN_EMAIL=admin@college.edu
 ADMIN_PASSWORD=Admin@123
@@ -137,12 +137,18 @@ The app will run at `http://localhost:5173`. All API requests use `VITE_API_URL`
 
 ## Default Admin Login
 
-After running `npm run seed` in the backend:
+The backend ensures the admin account from `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` exists **on every server startup**:
+
+- If the admin does not exist, it is created (hashed with bcrypt).
+- If the admin exists but `ADMIN_PASSWORD` changed, the stored password hash is synchronized to the new value.
+- Existing role/active state is normalized to an active `admin`.
+
+With the default local values:
 
 - **Email:** `admin@college.edu`
 - **Password:** `Admin@123`
 
-(You can change these in `backend/.env` before seeding.)
+On Render/Vercel production, set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in the **backend** service environment variables and redeploy; no manual seed run or database access is required to create or fix the first admin account.
 
 ## API Overview
 
@@ -172,9 +178,9 @@ All `/api/*` routes (except login and health) require a Bearer token.
 | `JWT_SECRET` | Secret used to sign JWTs (required) | `replace_with_a_long_random_secret` |
 | `CLIENT_URL` | Allowed frontend origin for CORS (required) | `http://localhost:5173` |
 | `NODE_ENV` | Node environment | `development` |
-| `ADMIN_EMAIL` | Seed admin email | `admin@college.edu` |
-| `ADMIN_PASSWORD` | Seed admin password | `Admin@123` |
-| `ADMIN_NAME` | Seed admin name | `System Admin` |
+| `ADMIN_EMAIL` | Admin account email (bootstrap on startup and seed) | `admin@college.edu` |
+| `ADMIN_PASSWORD` | Admin account password (bootstrap on startup and seed; changing it syncs the stored hash) | `Admin@123` |
+| `ADMIN_NAME` | Admin account display name | `System Admin` |
 
 **Frontend (`frontend/.env`)**
 
@@ -186,8 +192,8 @@ All `/api/*` routes (except login and health) require a Bearer token.
 ## Notes
 
 - Make sure MongoDB is running before starting the backend.
-- Run `npm run seed` once to create the admin user. It is safe to re-run (it won't duplicate the admin or sample data if departments already exist).
-- For production, set a strong `JWT_SECRET`, use a production MongoDB URI, set `CLIENT_URL` to your deployed frontend origin (e.g. `https://your-frontend-domain.com`), set `VITE_API_URL` to your deployed backend API URL (e.g. `https://your-backend-domain.com/api`) at build time, and build the frontend (`npm run build`).
+- The admin account is created/synchronized automatically from `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` when the backend starts. `npm run seed` uses the same logic and additionally inserts sample data only when there are no departments.
+- For production, set a strong `JWT_SECRET`, use a production MongoDB URI, set `CLIENT_URL` to your deployed frontend origin (e.g. `https://your-frontend-domain.com`), set `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`ADMIN_NAME` (the backend logs `Admin account ready (...)` on startup without printing the password), set `VITE_API_URL` to your deployed backend API URL (e.g. `https://your-backend-domain.com/api`) at build time, and build the frontend (`npm run build`).
 - Only `VITE_*` variables are exposed to browser code. Never put backend secrets (`JWT_SECRET`, `MONGO_URI`, admin credentials, etc.) in `frontend/.env`.
 
 ## Scripts

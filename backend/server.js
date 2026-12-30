@@ -3,6 +3,7 @@ const cors = require('cors');
 const morgan = require('morgan');
 const dotenv = require('dotenv');
 const connectDB = require('./config/db');
+const ensureAdmin = require('./utils/ensureAdmin');
 
 dotenv.config();
 
@@ -98,7 +99,22 @@ app.use((err, req, res, next) => {
 const PORT = process.env.PORT;
 
 connectDB()
-  .then(() => {
+  .then(async () => {
+    // Bootstrap the admin account from environment variables on every startup.
+    // This makes production work without manually running the seed script and
+    // keeps the stored password hash in sync when ADMIN_PASSWORD changes.
+    const adminResult = await ensureAdmin({
+      email: process.env.ADMIN_EMAIL,
+      password: process.env.ADMIN_PASSWORD,
+      name: process.env.ADMIN_NAME || 'System Admin'
+    });
+
+    if (adminResult.status === 'skipped') {
+      console.warn(`Admin bootstrap skipped: ${adminResult.reason}`);
+    } else {
+      console.log(`Admin account ready (${adminResult.status}): ${adminResult.email}`);
+    }
+
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
